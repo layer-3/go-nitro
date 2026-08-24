@@ -219,13 +219,23 @@ func parseVoucher(params url.Values) (payments.Voucher, error) {
 		return payments.Voucher{}, fmt.Errorf("missing signature")
 	}
 
-	amount := big.NewInt(0)
-	amount.SetString(rawAmt, 10)
+	amount, ok := new(big.Int).SetString(rawAmt, 10)
+	if !ok || amount.Sign() < 0 {
+		return payments.Voucher{}, fmt.Errorf("invalid amount")
+	}
+
+	rawSignatureBytes, err := hexutil.Decode(rawSignature)
+	if err != nil {
+		return payments.Voucher{}, fmt.Errorf("invalid signature encoding: %w", err)
+	}
+	if len(rawSignatureBytes) != 65 {
+		return payments.Voucher{}, fmt.Errorf("invalid signature length: got %d bytes, want 65", len(rawSignatureBytes))
+	}
 
 	v := payments.Voucher{
 		ChannelId: types.Destination(common.HexToHash(rawChId)),
 		Amount:    amount,
-		Signature: crypto.SplitSignature(hexutil.MustDecode(rawSignature)),
+		Signature: crypto.SplitSignature(rawSignatureBytes),
 	}
 	return v, nil
 }
