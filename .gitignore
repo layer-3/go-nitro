@@ -99,9 +99,11 @@ node_modules/
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variables file
+# dotenv environment variables files
 .env
 .env.test
+**/.env.*
+!**/.env.example
 
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test
